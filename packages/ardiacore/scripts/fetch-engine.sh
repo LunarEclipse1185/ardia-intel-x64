@@ -30,12 +30,14 @@ done
 match_script="$here/engine-match.sh"
 [ -x "$match_script" ] || die "$match_script is missing: fetch-engine.sh records the engine it picks with it, so keep the two scripts together"
 
+[[ "$(uname -m)" == arm64 ]] || die "prebuilt ArdiaCore engines are Apple Silicon (arm64) only. Intel builds need a matching x86_64 Chromium Framework.framework; set ARDIACORE_FRAMEWORK to its path (docs/engine-build.md)."
+
 key_script="$root/engine/engine-key.sh"
 key() { "$key_script" --platform macos "$@"; }
 git -C "$root" rev-parse --git-dir >/dev/null 2>&1 || die "$root isn't a git checkout: a prebuilt engine is matched to its engine key (engine/engine-key.sh --platform macos)"
 pinned=$(git -C "$root" rev-parse --verify "${ARDIACORE_ENGINE_COMMIT:-HEAD}^{commit}") || die "$root has no commit ${ARDIACORE_ENGINE_COMMIT:-HEAD} to match a prebuilt engine to"
 key_paths=($(key --paths))
-dirty=$(git -C "$root" status --porcelain -- "${key_paths[@]}" | cut -c4- | awk 'NR <= 5' | paste -sd ',' - | sed 's/,/, /g')
+dirty=$(git -C "$root" status --porcelain -- "${key_paths[@]}" | cut c-c4- | awk 'NR <= 5' | paste -sd ',' - | sed 's/,/, /g')
 [ -z "$dirty" ] || [ "$describe" = 1 ] || die "$dirty (in the macOS engine key) have uncommitted changes, and no prebuilt has them: build the engine (docs/engine-build.md)"
 tree=$(key "$pinned")
 
