@@ -187,7 +187,6 @@ if [[ -n "$reuse" && -z "$force" && $mode != plain ]]; then
   fi
 fi
 
-<<<<<<< HEAD
 settings=()
 if [[ -n "$adhoc" ]]; then
   signing_dir="${AC_APP_CACHE:-$HOME/ardia-scratch/app-cache}/signing"
@@ -225,7 +224,7 @@ if [[ $mode == plain ]]; then
     cd "$app_dir" &&
       "$repo/scripts/agent/locked" xcodebuild --wait "$wait" --as "$name" -- \
         xcodebuild -workspace macos/Ardia.xcworkspace -scheme Ardia-macOS -derivedDataPath "$dd" \
-        -destination 'platform=macOS,arch=$(uname -m)' ARCHS=$(uname -m) -configuration "$config" -hideShellScriptEnvironment ONLY_ACTIVE_ARCH=YES \
+        -destination "$destination" -configuration "$config" -hideShellScriptEnvironment ARCHS="$arch" ONLY_ACTIVE_ARCH=YES \
         ${settings[@]+"${settings[@]}"} build
   ) >>"$log" 2>&1
   status=$?
@@ -269,7 +268,7 @@ else
           "$cache_tool" slot-run --repo "$repo" --slot "$slot" --stamp "${stamp:-none}" --config "$config" --out "$prebuilt_out" \
           "${slot_args[@]}" -- \
           -workspace macos/Ardia.xcworkspace -scheme Ardia-macOS -derivedDataPath "$slot_dd" \
-          -destination 'platform=macOS,arch=$(uname -m)' ARCHS=$(uname -m) -configuration "$config" -hideShellScriptEnvironment ONLY_ACTIVE_ARCH=YES \
+          -destination "$destination" -configuration "$config" -hideShellScriptEnvironment ARCHS="$arch" ONLY_ACTIVE_ARCH=YES \
           ${settings[@]+"${settings[@]}"} ${compile_cache[@]+"${compile_cache[@]}"} build
     ) >"$log" 2>&1
     status=$?
@@ -288,25 +287,6 @@ else
   synced=$(grep '^build-cache: synced' "$log" | tail -1 | sed -E 's/.*: ([0-9]+) written, ([0-9]+) removed.*/\1 files written, \2 removed/')
   echo "slot: $slot${synced:+ ($synced)}"
 fi
-||||||| parent of 085f083e94 (Allow explicit target architecture in app build helper)
-echo "build-app: $config into ${dd#"$repo"/} (log: ${log#"$repo"/})"
-(
-  cd "$app_dir" &&
-    "$repo/scripts/agent/locked" xcodebuild --wait "$wait" --as "$name" -- \
-      xcodebuild -workspace macos/Ardia.xcworkspace -scheme Ardia-macOS -derivedDataPath "$dd" \
-      -destination "platform=macOS,arch=$(uname -m)" -configuration "$config" -hideShellScriptEnvironment ONLY_ACTIVE_ARCH=YES build
-) >"$log" 2>&1
-status=$?
-=======
-echo "build-app: $config into ${dd#"$repo"/} (log: ${log#"$repo"/})"
-(
-  cd "$app_dir" &&
-    "$repo/scripts/agent/locked" xcodebuild --wait "$wait" --as "$name" -- \
-      xcodebuild -workspace macos/Ardia.xcworkspace -scheme Ardia-macOS -derivedDataPath "$dd" \
-      -destination "$destination" -configuration "$config" -hideShellScriptEnvironment ARCHS="$arch" ONLY_ACTIVE_ARCH=YES build
-) >"$log" 2>&1
-status=$?
->>>>>>> 085f083e94 (Allow explicit target architecture in app build helper)
 elapsed=$(($(date +%s) - start))
 
 python3 - "$log" <<'PY'
